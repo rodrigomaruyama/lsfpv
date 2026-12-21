@@ -29,3 +29,16 @@ A função valida o token e a permissão de administrador no servidor. A chave d
 
 A configuração real de autenticação está preparada, porém depende de um projeto Supabase configurado e da publicação da função. Os registros de módulos, ensaios e anexos continuam no IndexedDB local. Na integração futura com os bancos de dados, as APIs de gravação deverão identificar o operador pelo token validado no servidor e persistir o e-mail verificável junto ao registro do ensaio.
 
+
+## Gerenciamento de operadores
+
+Na página Administração, o administrador pode inativar, reativar e redefinir a senha dos operadores. As contas administrativas estão protegidas. Os registros históricos permanecem associados ao e-mail do operador.
+
+Se as funções já estiverem publicadas, atualize-as para disponibilizar essas ações e bloquear contas inativas na leitura de etiquetas:
+
+```sh
+supabase functions deploy portal-users
+supabase functions deploy portal-label
+```
+
+A situação é mantida pelo servidor no metadado administrativo `portal_active` e a inativação bloqueia novos acessos pelo mecanismo de banimento do Supabase. As futuras APIs de dados devem consultar o estado atual do usuário no servidor antes de aceitar operações, inclusive durante sessões que já estavam abertas.

@@ -35,7 +35,7 @@ Deno.serve(async request => {
   if (!token) return json({ error: 'Autenticação necessária.' }, 401);
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data.user) return json({ error: 'Sessão inválida.' }, 401);
-  if (!['admin', 'operator'].includes(data.user.app_metadata?.portal_role)) {
+  if (!['admin', 'operator'].includes(data.user.app_metadata?.portal_role) || data.user.app_metadata?.portal_active === false || (data.user.banned_until && Date.parse(data.user.banned_until) > Date.now())) {
     return json({ error: 'Permissão de acesso necessária.' }, 403);
   }
   const key = Deno.env.get('OPENAI_API_KEY');
