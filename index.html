@@ -33,7 +33,7 @@
 <section class="page" id="ensaio"><a class="textlink backlink" id="new-back">‹ Voltar ao histórico</a><div class="eyebrow">Ensaios IEC 61215</div><h1 id="test-title"></h1><p id="test-description"></p><form id="test-form"><div class="card audit-card" id="test-form-audit"></div><div class="card panel"><h2>Identificação</h2><div class="formgrid"><label class="field wide">Número de série do módulo *<select name="serial" id="test-serial" required></select><span class="muted">Selecione um módulo já cadastrado. <a class="textlink" href="#cadastro">Cadastrar novo módulo</a></span></label><label class="field">Data do ensaio *<input name="date" type="date" required></label><label class="field">Hora do ensaio *<input name="time" type="time" required></label></div><div id="serial-status" class="muted"></div></div><div class="card panel"><h2>Dados do ensaio</h2><div class="formgrid" id="test-fields"></div><div class="uploads" id="test-files"></div><label class="field" style="margin-top:18px">Observações<textarea name="notes"></textarea></label></div><div class="formactions"><button class="primary">Registrar ensaio de demonstração</button></div><div id="test-status" aria-live="polite"></div></form></section>
 </main><footer>Portal FV · Protótipo de interface · Registros de demonstração armazenados neste navegador</footer>
 <script src="auth-config.js"></script>
-<script src="auth.js"></script>
+<script src="auth.js?v=f7f773cb11e9"></script>
 <script>
 const tests=[
 {id:'visual',title:'Inspeção visual',icon:'◎',desc:'Registro de condições visuais e evidências fotográficas.',fields:['Condição visual|result'],files:[['Evidência fotográfica','image/*']]},
@@ -161,10 +161,10 @@ let passwordTarget=null;
 function openOperatorPassword(user){passwordTarget=user.email;$('admin-password-user').textContent=user.name+' · '+user.email;$('admin-password-form').reset();$('admin-password-status').replaceChildren();$('admin-password-dialog').showModal()}
 $('admin-password-dialog').addEventListener('close',()=>{passwordTarget=null;$('admin-password-form').reset();$('admin-password-status').replaceChildren()});
 $('admin-password-cancel').onclick=()=>$('admin-password-dialog').close();
-$('admin-password-form').onsubmit=e=>handleForm(e,$('admin-password-status'),async(data)=>{if(!passwordTarget)throw new Error('Selecione um operador.');if(data.password!==data.confirm)throw new Error('As senhas não coincidem.');await PortalAuth.setUserPassword(passwordTarget,data.password);$('admin-password-dialog').close();message($('user-action-status'),'Senha do operador redefinida com sucesso.')});
+$('admin-password-form').onsubmit=e=>handleForm(e,$('admin-password-status'),async(data)=>{if(!passwordTarget)throw new Error('Selecione um operador.');if(data.password!==data.confirm)throw new Error('As senhas não coincidem.');if(typeof PortalAuth.setUserPassword!=='function')throw new Error('O navegador carregou uma versão anterior da autenticação. Atualize a página (Ctrl+F5) e tente novamente.');await PortalAuth.setUserPassword(passwordTarget,data.password);$('admin-password-dialog').close();message($('user-action-status'),'Senha do operador redefinida com sucesso.')});
 async function changeOperatorStatus(user,next,button){
   if(!next&&!window.confirm('Inativar '+user.name+'? O operador perderá o acesso ao portal.'))return;
-  button.disabled=true;try{await PortalAuth.setUserActive(user.email,next);message($('user-action-status'),next?'Operador reativado.':'Operador inativado.');await renderUsers()}catch(error){message($('user-action-status'),error.message);button.disabled=false}
+  button.disabled=true;try{if(typeof PortalAuth.setUserActive!=='function')throw new Error('O navegador carregou uma versão anterior da autenticação. Atualize a página (Ctrl+F5) e tente novamente.');await PortalAuth.setUserActive(user.email,next);message($('user-action-status'),next?'Operador reativado.':'Operador inativado.');await renderUsers()}catch(error){message($('user-action-status'),error.message);button.disabled=false}
 }
 async function renderUsers(){
   const target=$('user-list');target.replaceChildren(el('p','Carregando usuários…','muted'));
@@ -220,5 +220,6 @@ initialize();
 <script src="module-reader.js"></script>
 </body>
 </html>
+
 
 
